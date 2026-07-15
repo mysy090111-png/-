@@ -1,0 +1,83 @@
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+
+st.set_page_config(
+    page_title="제22대 국회의원선거 분석",
+    page_icon="🗳️",
+    layout="wide"
+)
+
+st.title("🗳️ 제22대 국회의원선거 지역별 정당 득표율")
+
+df = pd.read_csv("election_2024.csv")
+
+지역 = st.sidebar.selectbox(
+    "지역 선택",
+    sorted(df["지역"].unique())
+)
+
+지역데이터 = df[df["지역"] == 지역]
+
+st.subheader(f"{지역} 정당별 득표율")
+
+fig, ax = plt.subplots(figsize=(8,5))
+
+ax.bar(
+    지역데이터["정당"],
+    지역데이터["득표율"]
+)
+
+ax.set_ylabel("득표율(%)")
+ax.set_ylim(0,100)
+
+plt.xticks(rotation=25)
+
+st.pyplot(fig)
+
+st.subheader("데이터")
+
+st.dataframe(
+    지역데이터.sort_values(
+        "득표율",
+        ascending=False
+    ),
+    use_container_width=True
+)
+
+1등 = 지역데이터.sort_values(
+    "득표율",
+    ascending=False
+).iloc[0]
+
+st.success(
+    f"""
+    🏆 {지역}에서 가장 높은 득표율을 기록한 정당은
+
+    **{1등['정당']}**
+
+    득표율 **{1등['득표율']}%** 입니다.
+    """
+)
+
+st.subheader("전체 지역 비교")
+
+정당 = st.selectbox(
+    "정당 선택",
+    df["정당"].unique()
+)
+
+temp = df[df["정당"] == 정당]
+
+fig2, ax2 = plt.subplots(figsize=(10,5))
+
+ax2.bar(
+    temp["지역"],
+    temp["득표율"]
+)
+
+ax2.set_ylabel("득표율")
+
+plt.xticks(rotation=45)
+
+st.pyplot(fig2)
